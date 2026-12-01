@@ -1,7 +1,7 @@
 # hypermedium-program
 
 status: done
-updated: 2026-11-21  rev: 31
+updated: 2026-12-01  rev: 32
 
 Program: extend docs-core (ADR-0004 §2.5) toward the "verifiable, reactive
 documentation hypermedium": proof-carrying docs, symbol-anchored includes,
@@ -107,6 +107,33 @@ pulls the corresponding scope.
 | W2-6 | SEO emission: full documents + head meta + JSON-LD + llms.txt + sitemap + robots (estate-seo floor) | done | docs-compiler 0.4.0 (cf761c3): front-matter inputs with h1/paragraph fallbacks, site.toml site config, recorded AI-crawler policy, attr-escaping (quote breakout found by oracle); verified on phone; round 18 d990f24, suite 7/7 | CI watch |
 | W2-4 | dogfood round 16 + pins + audit | done | estate-integration 33211b7: docs-core =0.2.0 (ui_semantics green, no $-prose regressions), docs-compiler =0.2.0; docs_program 5/5 with the Wave 2 interop test; audit: zero docs drift (omni-* errors remain, owner bookkeeping). CI green everywhere at tip after three graph fixes: docs-core had .cargo/config.toml committed (untracked, 8c9b813 - same fleet lesson as estate-integration), vet exemptions for the two new dep trees, and docs-compiler deny.toml admits MPL-2.0 (ammonia/cssparser) + CC0-1.0 (notify) - license-policy delta recorded here | closed |
 
+- 2026-12-01 rev 32: CHROME LAYOUT FIXED + url sweep + a flake
+  verdict. docs-compiler 0.7.10: the body grid never reserved a top
+  row, so on desktop (>900px) the sticky header auto-placed into the
+  250px sidebar column - a sliver, with the search island pushed 33px
+  above the viewport. Invisible for a month because every QA pass was
+  on-device (<=900px uses block layout) and the flip's verification
+  screenshots were mobile-only; the first desktop screenshot caught
+  it. grid-template-areas pins header/sidebar/page; <=480px containers
+  wrap (brand row + search/toggle row - the earlier "mobile overflow"
+  note was this squeeze, now fixed). The header also mounts a bare
+  DocSearch chunk (seo-search-header, generated entry in
+  build-islands.mjs; adopted by the owner at 42c9f98) instead of the
+  h-40 demo scaffold. Verified at 1280px and 390px against a local
+  build (headless Chromium screenshots) before shipping. Also swept
+  RUSTSEC-2026-0592 (url 2.5.9, blob: origin stack overflow) through
+  docs-compiler/docs-core/docs-witness/estate-integration locks -
+  docs-search/docs-proof have no url dep. estate-integration's first
+  red run (actors_exchange_prioritised_messages_on_a_work_stealing_
+  scheduler) is a CONFIRMED FLAKE: 498b8f6 ran 4x on identical source
+  (3 pass, 1 fail) and the --failed rerun went green. Flagged for the
+  owner ahead of the actor-kit 0.2.5 suspension work (a01ab0e, local):
+  this test is the timing-sensitive one. Remaining known cosmetic:
+  favicon.ico 404 in the console (no favicon shipped; needs a small
+  static-asset passthrough feature if it matters). Pin ripple:
+  docs-compiler =0.7.10 everywhere (estate-integration docs_program
+  9/9 + vet; tenants bumped).
+
 - 2026-11-21 rev 31: W2-14 CLOSED (deliberate fresh-context pickup, per
   the two-attempt lesson). DocSearch is wasm-first: optional
   wasmUrl/binUrl props lazily load docs_search.wasm + search.bin on
@@ -130,7 +157,8 @@ pulls the corresponding scope.
   never hydrated at all (0.7.9; absolute http(s) island URLs pass
   through). Known UX gap for the owner: on narrow mobile the header
   search input overflows out of view (long site_title + fixed w-48
-  input) - search works but needs a mobile header pass. Pin ripple:
+  input) - search works but needs a mobile header pass. RESOLVED same
+  arc, see rev 32. Pin ripple:
   0.7.7/0.7.8/0.7.9 in one day (gz determinism, search props, chunk
   prefix); estate-integration docs_program 9/9 + vet each time; all
   tenant deploys green.
