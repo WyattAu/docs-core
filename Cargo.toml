@@ -27,6 +27,8 @@ latex2mathml = "0.2"
 # Wave 2 (sanitization): untrusted markdown gets the default allowlist
 # plus MathML; island fences are stripped pre-render (see sanitize.rs).
 ammonia = "4"
+# Total text primitives (escapes, percent coding, boundary-safe truncation).
+text-kit = "0.1"
 thiserror = "2"
 
 [lints.rust]

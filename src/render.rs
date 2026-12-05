@@ -7,6 +7,11 @@ use crate::error::DocsError;
 use crate::island::Island;
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use std::fmt::Write as _;
+use text_kit::escape_html;
+
+// NOTE: heading anchor slugs keep the local Unicode-aware `slugify` below:
+// text-kit's slugify folds non-ASCII letters to `-`, which would rewrite
+// existing anchor URLs (URL stability wins over deduplication).
 
 /// Render Markdown to HTML. Islands in ```` ```island ```` fences become
 /// astro-island-compatible custom elements (`base` prefixes component URLs).
@@ -99,7 +104,7 @@ pub(crate) fn render_inner(
                 let _ = write!(out, "<code>{}</code>", escape_html(&code));
             }
             Event::Start(Tag::Link { dest_url, .. }) => {
-                let _ = write!(out, "<a href=\"{}\">", escape_attr(&dest_url));
+                let _ = write!(out, "<a href=\"{}\">", escape_html(&dest_url));
             }
             Event::End(TagEnd::Link) => out.push_str("</a>"),
             Event::Start(Tag::Image {
@@ -119,12 +124,12 @@ pub(crate) fn render_inner(
                 let _ = write!(
                     out,
                     "<img src=\"{}\" alt=\"{}\"{}>",
-                    escape_attr(&dest_url),
-                    escape_attr(&alt),
+                    escape_html(&dest_url),
+                    escape_html(&alt),
                     if title.is_empty() {
                         String::new()
                     } else {
-                        format!(" title=\"{}\"", escape_attr(&title))
+                        format!(" title=\"{}\"", escape_html(&title))
                     }
                 );
             }
@@ -224,14 +229,12 @@ pub(crate) fn render_inner(
     Ok(out)
 }
 
-fn escape_html(src: &str) -> String {
-    src.replace('&', "&amp;")
-        .replace('<', "&lt;")
-        .replace('>', "&gt;")
-}
-
 /// Slugify heading text for anchor ids: lowercase, alphanumerics and
 /// hyphens only, runs collapsed, trimmed. Empty text yields `heading`.
+///
+/// Kept local (not text-kit's `slugify`): this one preserves non-ASCII
+/// letters (`c.is_alphanumeric()` + Unicode lowercase), and anchor ids
+/// feed URLs — changing them would rewrite every existing heading link.
 fn slugify(text: &str) -> String {
     let mut slug = String::with_capacity(text.len());
     let mut last_hyphen = true;
@@ -258,8 +261,4 @@ fn slugify(text: &str) -> String {
 /// markup; only the *input* can fail, and it fails loudly.
 fn mathml(latex: &str, style: latex2mathml::DisplayStyle) -> Result<String, DocsError> {
     latex2mathml::latex_to_mathml(latex, style).map_err(|_| DocsError::BadMath(latex.to_owned()))
-}
-
-fn escape_attr(src: &str) -> String {
-    escape_html(src).replace('"', "&quot;")
 }
