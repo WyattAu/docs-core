@@ -4,7 +4,7 @@
 
 ## Crates
 
-- [docs-core](https://docs.rs/docs-core): v0.3.0, Rust docs pipeline core: CommonMark+GFM to static HTML with astro-island-compatible island emission, so a Rust shell hydrates the estate's existing SolidJS bundles. Consolidates Tachyon + docs-pipeline + the starlight-* stack (ADR-0004 §2.5)
+- [docs-core](https://docs.rs/docs-core): v0.3.1, Rust docs pipeline core: CommonMark+GFM to static HTML with astro-island-compatible island emission, so a Rust shell hydrates the estate's existing SolidJS bundles. Consolidates Tachyon + docs-pipeline + the starlight-* stack (ADR-0004 §2.5)
 
 ## Docs
 
