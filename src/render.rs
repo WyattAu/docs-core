@@ -7,11 +7,12 @@ use crate::error::DocsError;
 use crate::island::Island;
 use pulldown_cmark::{CodeBlockKind, Event, Options, Parser, Tag, TagEnd};
 use std::fmt::Write as _;
-use text_kit::escape_html;
+use text_kit::{escape_html, slugify_unicode};
 
-// NOTE: heading anchor slugs keep the local Unicode-aware `slugify` below:
-// text-kit's slugify folds non-ASCII letters to `-`, which would rewrite
-// existing anchor URLs (URL stability wins over deduplication).
+// Heading anchor slugs use text-kit's Unicode-preserving fold: non-ASCII
+// letters survive (anchor ids feed URLs) and combining marks attach to the
+// preceding char. The `heading` default for empty text stays at the call
+// site.
 
 /// Render Markdown to HTML. Islands in ```` ```island ```` fences become
 /// astro-island-compatible custom elements (`base` prefixes component URLs).
@@ -69,7 +70,7 @@ pub(crate) fn render_inner(
             }
             Event::End(TagEnd::Heading(_)) => {
                 let level = headings.pop().unwrap_or(1);
-                let slug = slugify(&heading_text);
+                let slug = heading_anchor(&heading_text);
                 let count = slug_counts.entry(slug.clone()).or_insert(0);
                 *count += 1;
                 let id = if *count == 1 {
@@ -229,27 +230,10 @@ pub(crate) fn render_inner(
     Ok(out)
 }
 
-/// Slugify heading text for anchor ids: lowercase, alphanumerics and
-/// hyphens only, runs collapsed, trimmed. Empty text yields `heading`.
-///
-/// Kept local (not text-kit's `slugify`): this one preserves non-ASCII
-/// letters (`c.is_alphanumeric()` + Unicode lowercase), and anchor ids
-/// feed URLs — changing them would rewrite every existing heading link.
-fn slugify(text: &str) -> String {
-    let mut slug = String::with_capacity(text.len());
-    let mut last_hyphen = true;
-    for c in text.chars() {
-        if c.is_alphanumeric() {
-            for lower in c.to_lowercase() {
-                slug.push(lower);
-            }
-            last_hyphen = false;
-        } else if !last_hyphen {
-            slug.push('-');
-            last_hyphen = true;
-        }
-    }
-    let slug = slug.trim_end_matches('-').to_string();
+/// Heading anchor id: the Unicode-preserving slug, with the historical
+/// `heading` default for empty text (a call-site concern, not a fold).
+fn heading_anchor(text: &str) -> String {
+    let slug = slugify_unicode(text);
     if slug.is_empty() {
         "heading".to_string()
     } else {

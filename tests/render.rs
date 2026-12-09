@@ -194,3 +194,14 @@ fn headings_gain_slugified_anchor_ids() {
         "duplicate slug deduped: {html}"
     );
 }
+
+#[test]
+fn heading_anchors_keep_unicode_and_attach_combining_marks() {
+    // `İ` lowercases to `i` + U+0307: the mark stays inside the anchor
+    // (text-kit's Unicode slug), matching the historical local fold.
+    let html = render("# İstanbul\n", "/").unwrap();
+    assert!(html.contains("<h1 id=\"i\u{307}stanbul\">"), "{html}");
+    // Empty heading text keeps the historical default id.
+    let html = render("#\n", "/").unwrap();
+    assert!(html.contains("<h1 id=\"heading\">"), "{html}");
+}
