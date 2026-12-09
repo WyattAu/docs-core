@@ -33,7 +33,7 @@ version = "0.2.7"
 criteria = "safe-to-deploy"
 
 [[exemptions.docs-core]]
-version = "0.3.0"
+version = "0.3.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.dtoa]]
@@ -226,6 +226,10 @@ criteria = "safe-to-deploy"
 
 [[exemptions.tendril]]
 version = "0.5.1"
+criteria = "safe-to-deploy"
+
+[[exemptions.text-kit]]
+version = "0.2.1"
 criteria = "safe-to-deploy"
 
 [[exemptions.thiserror]]
