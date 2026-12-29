@@ -5,3 +5,21 @@
 who = "WyattAu <wyatt_au@protonmail.com>"
 criteria = "safe-to-deploy"
 version = "0.1.1"
+
+[[audits.serde]]
+who = "WyattAu <wyatt_au@protonmail.com>"
+criteria = "safe-to-deploy"
+version = "1.0.230"
+notes = "serde lockfile refresh (batch RS4a)"
+
+[[audits.serde_core]]
+who = "WyattAu <wyatt_au@protonmail.com>"
+criteria = "safe-to-deploy"
+version = "1.0.230"
+notes = "serde lockfile refresh (batch RS4a)"
+
+[[audits.serde_derive]]
+who = "WyattAu <wyatt_au@protonmail.com>"
+criteria = "safe-to-deploy"
+version = "1.0.230"
+notes = "serde lockfile refresh (batch RS4a)"
