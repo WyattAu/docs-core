@@ -20,6 +20,10 @@ audit-as-crates-io = true
 version = "4.2.5"
 criteria = "safe-to-deploy"
 
+[[exemptions.ammonia]]
+version = "4.2.8"
+criteria = "safe-to-deploy"
+
 [[exemptions.bitflags]]
 version = "2.13.2"
 criteria = "safe-to-deploy"
